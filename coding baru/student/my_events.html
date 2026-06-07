@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Registered Events</title>
+<style>
+body{font-family:Poppins;background:#f4f6f9;margin:0;}
+.navbar{display:flex;justify-content:space-between;padding:20px 50px;background:#0b3d91;color:white;}
+.navbar a{color:white;text-decoration:none;margin-left:20px;font-weight:500;}
+.navbar a:hover{color:#ffd700;}
+.container{width:90%;max-width:800px;margin:50px auto;background:white;padding:30px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.12);}
+h2{text-align:center;color:#0b3d91;margin-bottom:20px;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd;}
+th{background:#0b3d91;color:white;}
+tr:hover{background:#f1f1f1;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<span id="welcomeMsg">Welcome</span>
+<div>
+<a href="register_event.html">Register Event</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="../index.html" onclick="localStorage.removeItem('currentUser')">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<h2>My Registered Events</h2>
+<table id="myEventTable">
+<thead>
+<tr>
+<th>Event</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="myEventBody">
+</tbody>
+</table>
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser) { window.location.href = "login.html"; }
+document.getElementById('welcomeMsg').innerText = "Welcome, " + currentUser.name;
+
+let regs = JSON.parse(localStorage.getItem('regList')) || [];
+let myRegs = regs.filter(r => r.user_id === currentUser.id);
+let body = document.getElementById('myEventBody');
+
+if(myRegs.length === 0) {
+    body.innerHTML = "<tr><td colspan='2' style='text-align:center;'>No events registered yet.</td></tr>";
+} else {
+    myRegs.forEach(r => {
+        let statusColor = r.status === 'approved' ? 'green' : 'orange';
+        body.innerHTML += `
+            <tr>
+                <td>${r.event_title}</td>
+                <td style="color:${statusColor}; font-weight:bold;">${r.status.toUpperCase()}</td>
+            </tr>
+        `;
+    });
+}
+</script>
+</body>
+</html>

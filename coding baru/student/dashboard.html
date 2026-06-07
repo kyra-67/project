@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Dashboard</title>
+<style>
+body{font-family:Poppins;background:#f4f6f9;margin:0;}
+.navbar{display:flex;justify-content:space-between;padding:20px 50px;background:#0b3d91;color:white;}
+.navbar a{color:white;text-decoration:none;margin-left:20px;font-weight:500;}
+.navbar a:hover{color:#ffd700;}
+.container{width:90%;max-width:900px;margin:40px auto;}
+h2{text-align:center;color:#0b3d91;margin-bottom:30px;}
+.event-card{background:white;padding:20px;margin-bottom:20px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.1);}
+.event-card h3{margin:0;color:#0b3d91;}
+.event-card p{margin:5px 0;color:#555;}
+.event-card button{padding:8px 15px;background:#0b3d91;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:10px;}
+.event-card button:hover{background:#082c6c;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<span id="welcomeMsg">Welcome, Student</span>
+<div>
+<a href="register_event.html">Register Event</a>
+<a href="my_events.html">My Events</a>
+<a href="../index.html" onclick="localStorage.removeItem('currentUser')">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<h2>Available Campus Events</h2>
+<div id="eventContainer"></div>
+</div>
+
+<script>
+// Pastikan user dah login
+let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser) { window.location.href = "login.html"; }
+document.getElementById('welcomeMsg').innerText = "Welcome, " + currentUser.name;
+
+// Sediakan Data Acara (Pengganti database table 'events')
+let events = JSON.parse(localStorage.getItem('eventsList')) || [
+    { event_id: 1, title: "Sukan Tahunan KPTM", description: "Acara sukan balapan dan padang peringkat kampus.", event_date: "2026-07-15", venue: "Stadium Merdeka" },
+    { event_id: 2, title: "Pesta Kerjaya & Keusahawanan", description: "Temuduga terbuka bersama syarikat terkemuka.", event_date: "2026-08-20", venue: "Dewan Utama" }
+];
+// Simpan senarai asal jika belum wujud
+if(!localStorage.getItem('eventsList')) { localStorage.setItem('eventsList', JSON.stringify(events)); }
+
+let registrations = JSON.parse(localStorage.getItem('regList')) || [];
+let container = document.getElementById('eventContainer');
+
+events.forEach(event => {
+    // Semak sama ada pelajar semasa telah menyertai acara ini
+    let hasJoined = registrations.some(r => r.user_id === currentUser.id && r.event_id === event.event_id);
+    
+    let buttonHTML = hasJoined 
+        ? `<button disabled style="background:#28a745; color:white; cursor:not-allowed;">✔ Joined</button>`
+        : `<button onclick="quickRegister(${event.event_id})">Register</button>`;
+
+    container.innerHTML += `
+        <div class="event-card">
+            <h3>${event.title}</h3>
+            <p>${event.description}</p>
+            <p>Date: ${event.event_date} | Venue: ${event.venue}</p>
+            ${buttonHTML}
+        </div>
+    `;
+});
+
+function quickRegister(eventId) {
+    let regs = JSON.parse(localStorage.getItem('regList')) || [];
+    let selectedEvent = events.find(e => e.event_id === eventId);
+    
+    regs.push({
+        reg_id: Date.now(),
+        user_id: currentUser.id,
+        user_name: currentUser.name,
+        event_id: eventId,
+        event_title: selectedEvent.title,
+        status: "pending"
+    });
+    
+    localStorage.setItem('regList', JSON.stringify(regs));
+    alert("Event registration successful! Pending admin approval.");
+    window.location.reload();
+}
+</script>
+</body>
+</html>

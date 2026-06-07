@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register Event</title>
+<style>
+body{font-family:Poppins;background:#f4f6f9;margin:0;}
+.navbar{display:flex;justify-content:space-between;padding:20px 50px;background:#0b3d91;color:white;}
+.navbar a{color:white;text-decoration:none;margin-left:20px;font-weight:500;}
+.navbar a:hover{color:#ffd700;}
+.container{width:500px;margin:50px auto;background:white;padding:30px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.12);}
+h2{text-align:center;color:#0b3d91;margin-bottom:20px;}
+select{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:8px;}
+button{width:100%;padding:12px;background:#0b3d91;color:white;border:none;border-radius:8px;cursor:pointer;margin-top:10px;font-size:16px;}
+button:hover{background:#082c6c;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<span id="welcomeMsg">Welcome</span>
+<div>
+<a href="my_events.html">My Events</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="../index.html" onclick="localStorage.removeItem('currentUser')">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<h2>Register for Event</h2>
+<form id="formRegEvent">
+<select id="eventSelect" required>
+<option value="">-- Select Event --</option>
+</select>
+<button type="submit">Register</button>
+</form>
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser) { window.location.href = "login.html"; }
+document.getElementById('welcomeMsg').innerText = "Welcome, " + currentUser.name;
+
+let events = JSON.parse(localStorage.getItem('eventsList')) || [];
+let selectMenu = document.getElementById('eventSelect');
+
+events.forEach(e => {
+    selectMenu.innerHTML += `<option value="${e.event_id}">${e.title} | ${e.event_date}</option>`;
+});
+
+document.getElementById('formRegEvent').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let selectedId = parseInt(document.getElementById('eventSelect').value);
+    let regs = JSON.parse(localStorage.getItem('regList')) || [];
+    
+    let isDuplicated = regs.some(r => r.user_id === currentUser.id && r.event_id === selectedId);
+    if(isDuplicated) {
+        alert("You have already registered for this event.");
+        return;
+    }
+    
+    let selectedEvent = events.find(ev => ev.event_id === selectedId);
+    regs.push({
+        reg_id: Date.now(),
+        user_id: currentUser.id,
+        user_name: currentUser.name,
+        event_id: selectedId,
+        event_title: selectedEvent.title,
+        status: "pending"
+    });
+    
+    localStorage.setItem('regList', JSON.stringify(regs));
+    alert("Event registration successful! Pending admin approval.");
+    window.location.href = "dashboard.html";
+});
+</script>
+</body>
+</html>

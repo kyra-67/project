@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Poppins;background:#f4f6f9;margin:0;}
+.navbar{display:flex;justify-content:space-between;padding:20px 50px;background:#0b3d91;color:white;}
+.navbar a{color:white;text-decoration:none;margin-left:20px;font-weight:500;}
+.navbar a:hover{color:#ffd700;}
+.container{width:90%;max-width:1000px;margin:40px auto;}
+h2{text-align:center;color:#0b3d91;margin-bottom:30px;}
+.cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-bottom:30px;}
+.card{flex:1 1 200px;background:white;padding:20px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.1);text-align:center;}
+.card h3{margin:0;color:#0b3d91;}
+.card p{margin:10px 0;font-size:24px;color:#555;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<span id="adminName">Welcome, Admin</span>
+<div>
+<a href="approve_registrations.html">Pending Event Registrations</a>
+<a href="manage.html">Manage Events</a>
+<a href="../index.html" onclick="localStorage.removeItem('currentAdmin')">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<h2>Dashboard Overview</h2>
+<div class="cards">
+<div class="card">
+<h3>Total Events</h3>
+<p id="countEvents">0</p>
+</div>
+<div class="card">
+<h3>Total Students</h3>
+<p id="countStudents">0</p>
+</div>
+<div class="card">
+<h3>Pending Registrations</h3>
+<p id="countPending">0</p>
+</div>
+</div>
+</div>
+
+<script>
+// Semak Session Admin
+let currentAdmin = JSON.parse(localStorage.getItem('currentAdmin'));
+if(!currentAdmin) { window.location.href = "login.html"; }
+document.getElementById('adminName').innerText = "Welcome, " + currentAdmin.name;
+
+// Ambil data real-time dari LocalStorage
+let events = JSON.parse(localStorage.getItem('eventsList')) || [];
+let students = JSON.parse(localStorage.getItem('usersList')) || [];
+let regs = JSON.parse(localStorage.getItem('regList')) || [];
+
+let pendingRegs = regs.filter(r => r.status === 'pending');
+
+// Papar data ke card dashboard
+document.getElementById('countEvents').innerText = events.length;
+document.getElementById('countStudents').innerText = students.length;
+document.getElementById('countPending').innerText = pendingRegs.length;
+</script>
+</body>
+</html>
